@@ -5,8 +5,7 @@
 /// and the AI framework raises its own installation events only when the
 /// framework itself is installed or upgraded - never when a dependent extension
 /// is. Without this codeunit, an environment that already had version 28.0.1.0
-/// would upgrade to the AI version and still have no capability and no
-/// workflow.
+/// would upgrade to the AI version and still have no capability.
 /// </summary>
 codeunit 87511 "LAA_LedgerApplUpgrade"
 {

@@ -11,9 +11,9 @@
     "contextSensitiveHelpUrl": "https://www.deloitte.com/es/es/services/tax/services/business-process-solutions.html",
     "url": "https://www.deloitte.es",
     "logo": "./logo/LogoPrimario-Deloitte.png",
-    "runtime": "17.0",
-    "application": "28.0.0.0",
-    "platform": "28.0.0.0",
+    "runtime": "18.0",
+    "application": "29.0.0.0",
+    "platform": "29.0.0.0",
     "target": "Cloud",
     "resourceExposurePolicy": {
         "allowDebugging": true,
@@ -24,9 +24,9 @@
     "dependencies": [
         {
             "id": "a97d6237-e1cd-4234-99c4-a578251c3b40",
-            "name": "AI Integration",
+            "name": "AI-Framework",
             "publisher": "Deloitte",
-            "version": "28.1.0.0"
+            "version": "29.0.0.9"
         }
     ],
     "features": [

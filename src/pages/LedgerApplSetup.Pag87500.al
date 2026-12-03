@@ -145,13 +145,13 @@ page 87500 "LAA_LedgerApplSetup"
             {
                 ApplicationArea = All;
                 Caption = 'Register AI Assistant', Comment = 'ESP="Registrar asistente de IA"';
-                ToolTip = 'Register the AI matching capability, instructions, tool and workflow. This also runs on install and upgrade. Registration does not change Direct Tool Execution in AI Models Setup, which must be enabled before generating AI-assisted proposals.', Comment = 'ESP="Registra la capacidad, las instrucciones, la herramienta y el flujo de conciliacion con IA. Tambien se ejecuta al instalar y actualizar. El registro no modifica Ejecucion directa herramientas en Config. modelos IA, que debe activarse antes de generar propuestas asistidas por IA."';
+                ToolTip = 'Register the AI matching capability, instructions and tool. This also runs on install and upgrade. The packaged instructions replace any edits to the capability prompt.', Comment = 'ESP="Registra la capacidad, las instrucciones y la herramienta de conciliacion con IA. Tambien se ejecuta al instalar y actualizar. Las instrucciones incluidas sustituyen cualquier modificacion del prompt de la capacidad."';
                 Image = Setup;
 
                 trigger OnAction()
                 var
                     clInstall: Codeunit "LAA_LedgerApplInstall";
-                    TextAIRegisteredMsg: Label 'The AI matching capability and workflow are registered. You can review them on the AI Capabilities and AI Workflows pages. Before generating AI-assisted proposals, enable Direct Tool Execution in AI Models Setup. Registration does not change that shared setting.', Comment = 'ESP="La capacidad y el flujo de conciliacion con IA estan registrados. Puede revisarlos en las paginas Capacidades IA y Flujos IA. Antes de generar propuestas asistidas por IA, active Ejecucion directa herramientas en Config. modelos IA. El registro no modifica esa configuracion compartida."';
+                    TextAIRegisteredMsg: Label 'The AI matching capability is registered. You can review it on the AI Capabilities page.', Comment = 'ESP="La capacidad de conciliacion con IA esta registrada. Puede revisarla en la pagina Capacidades IA."';
                 begin
                     clInstall.fRegisterAIConfiguration();
                     Message(TextAIRegisteredMsg);

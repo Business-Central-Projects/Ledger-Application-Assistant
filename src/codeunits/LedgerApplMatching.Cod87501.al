@@ -639,11 +639,12 @@ codeunit 87501 "LAA_LedgerApplMatching"
 
     /// <summary>
     /// Last chance before the residual FIFO. Every ambiguous case the level above
-    /// classified is offered to the AI workflow, which either recognizes the real
-    /// counterparts from the documents themselves or leaves the movements alone.
+    /// classified is offered to the AI matching capability, which either recognizes
+    /// the real counterparts from the documents themselves or leaves the movements
+    /// alone.
     ///
-    /// Except for the explicit direct-execution prerequisite, unavailable or
-    /// unresolved cases leave the movements available for the residual FIFO.
+    /// Unavailable or unresolved cases leave the movements available for the
+    /// residual FIFO.
     /// </summary>
     local procedure fAIMatching(var prProposalHeader: Record "LAA_LedgerApplProposalHeader"; var pvCurrencyList: List of [Code[10]])
     var

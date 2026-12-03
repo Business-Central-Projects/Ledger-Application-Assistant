@@ -3,9 +3,10 @@
 /// candidate movements should be applied against one already chosen applying
 /// movement, or decide that the evidence is not good enough and do nothing.
 ///
-/// The capability owns exactly one tool. It is not delegatable, so it never
-/// appears in the chat delegation catalogue: the only way in is
-/// LAA_AIMatchMgt, while a proposal is being generated.
+/// The capability owns exactly one tool, and its "AI Extension Capability"
+/// contract admits only that tool. As an extension capability it is never
+/// selected by the router: the only way in is LAA_AIMatchMgt, which starts it
+/// through "AI Capability Run" while a proposal is being generated.
 ///
 /// Force Tool Calls is deliberately off. "No match" is a first class outcome and
 /// must cost nothing: the model simply answers one sentence and the execution
@@ -15,9 +16,9 @@
 ///
 /// This codeunit is public on purpose: it is bound to a value of the framework
 /// enum "AI Capability" and is instantiated through the "AI Interface Capability"
-/// interface.
+/// and "AI Extension Capability" interfaces.
 /// </summary>
-codeunit 87508 "LAA_AIMatchCapability" implements "AI Interface Capability"
+codeunit 87508 "LAA_AIMatchCapability" implements "AI Interface Capability", "AI Extension Capability"
 {
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"AI Installation", 'OnInstallCapabilities', '', false, false)]
     local procedure OnInstallCapabilities()
@@ -28,9 +29,7 @@ codeunit 87508 "LAA_AIMatchCapability" implements "AI Interface Capability"
     procedure InstallCapability()
     var
         clPromptMgt: Codeunit "AI Prompt Helper";
-        clAIMatchMgt: Codeunit "LAA_AIMatchMgt";
         vlCapability: Enum "AI Capability";
-        vlShouldOverwrite: Boolean;
     begin
         vlCapability := Enum::"AI Capability"::"LAA_AnalyzeLedgerApplMatch";
 
@@ -47,8 +46,7 @@ codeunit 87508 "LAA_AIMatchCapability" implements "AI Interface Capability"
             1,   // One call per execution: the model may not build a group incrementally.
             Enum::"AI Tool Scope"::Agent);
 
-        vlShouldOverwrite := clPromptMgt.ShouldOverwriteActiveVersion(vlCapability);
-        clPromptMgt.BeginTemplateInstallation(vlCapability, vlShouldOverwrite);
+        clPromptMgt.BeginTemplateInstallation(vlCapability);
 
         fInstallSections(clPromptMgt, vlCapability);
         fInstallExamples(clPromptMgt, vlCapability);
@@ -60,7 +58,7 @@ codeunit 87508 "LAA_AIMatchCapability" implements "AI Interface Capability"
             Enum::"AI Tool Implementation"::" ",   // No dependency on another tool.
             true);                                 // One successful call completes the execution.
 
-        clPromptMgt.CompleteTemplateInstallation(vlCapability, vlShouldOverwrite);
+        clPromptMgt.CompleteTemplateInstallation(vlCapability);
 
         // The model may answer in plain text when it has no match, so tool calls
         // are not forced. The temperature is low because this is a judgement over
@@ -68,54 +66,12 @@ codeunit 87508 "LAA_AIMatchCapability" implements "AI Interface Capability"
         clPromptMgt.SetCapabilityForceToolCalls(vlCapability, false);
         clPromptMgt.SetCapabilityTemperature(vlCapability, 0.1);
         clPromptMgt.SetCapabilitySupportsAttachments(vlCapability, false);
-
-        fInstallWorkflow(clAIMatchMgt.fWorkflowId(), vlCapability);
     end;
 
-    local procedure fInstallWorkflow(pWorkflowId: Code[50]; pCapability: Enum "AI Capability")
-    var
-        rlStepCapability: Record "AI Workflow Step Capability";
-        rlWorkflow: Record "AI Workflow";
-        rlWorkflowStep: Record "AI Workflow Step";
-        vlStepId: Integer;
-        TextWorkflowDescriptionTok: Label 'Resolve one ambiguous ledger application case of a customer or vendor application proposal.', Locked = true;
-        TextStepDescriptionTok: Label 'Select the candidate movements the applying movement settles, or report that the evidence is insufficient.', Locked = true;
+    /// <summary>The only tool the capability may offer and dispatch.</summary>
+    procedure AdmitsTool(ToolImplementation: Enum "AI Tool Implementation"): Boolean
     begin
-        if not rlWorkflow.Get(pWorkflowId) then begin
-            rlWorkflow.Init();
-            rlWorkflow."Workflow ID" := pWorkflowId;
-            rlWorkflow.Insert(true);
-        end;
-
-        rlWorkflow.Type := rlWorkflow.Type::Standard;
-        rlWorkflow.Description := TextWorkflowDescriptionTok;
-        rlWorkflow.Enabled := true;
-        rlWorkflow."Selectable By Router" := false;
-        rlWorkflow."Planning Type" := rlWorkflow."Planning Type"::"No Planning";
-        rlWorkflow."Start Capability" := pCapability;
-        rlWorkflow."Max Iterations" := 3;
-        rlWorkflow.Modify(true);
-
-        vlStepId := 10000;
-        if not rlWorkflowStep.Get(pWorkflowId, vlStepId) then begin
-            rlWorkflowStep.Init();
-            rlWorkflowStep."Workflow ID" := pWorkflowId;
-            rlWorkflowStep."Step ID" := vlStepId;
-            rlWorkflowStep.Insert(true);
-        end;
-
-        rlWorkflowStep.Description := TextStepDescriptionTok;
-        rlWorkflowStep."Approval Required" := false;
-        rlWorkflowStep.Enabled := true;
-        rlWorkflowStep.Modify(true);
-
-        if not rlStepCapability.Get(pWorkflowId, vlStepId, pCapability) then begin
-            rlStepCapability.Init();
-            rlStepCapability."Workflow ID" := pWorkflowId;
-            rlStepCapability."Step ID" := vlStepId;
-            rlStepCapability.Capability := pCapability;
-            rlStepCapability.Insert(true);
-        end;
+        exit(ToolImplementation = Enum::"AI Tool Implementation"::"LAA_ApplyAIMatch");
     end;
 
     #region Prompt sections

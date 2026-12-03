@@ -3,7 +3,7 @@
 /// "Not Needed" is the normal case: the deterministic levels resolved the
 /// application on their own and no AI is required for it.
 /// No LLM is called in the MVP: the value only measures where AI may add value
-/// and keeps the future AI workflow free of data-model changes.
+/// and keeps the future AI capability free of data-model changes.
 /// </summary>
 enum 87515 "LAA_AICandidateType"
 {

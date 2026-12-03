@@ -5,15 +5,15 @@
 ///
 /// It is the only place in the extension that knows the AI Integration framework
 /// exists as a runtime. The capability configures it and the tool is called back
-/// by it. This codeunit also enforces the provisional direct-execution prerequisite
-/// before the per-case failure isolation.
+/// by it. Each case is a standalone run of the extension capability, created and
+/// run in the foreground through "AI Capability Run". The framework dispatches the
+/// tool in this same session, so the tool shares the in-memory case.
 ///
 /// The codeunit has a TableNo so that one case can be executed through
 /// Codeunit.Run. That isolation is the whole error strategy of the AI layer: a
 /// framework that is not configured, a model that is unreachable, a tool call
 /// that is rejected - none of them may abort the generation of the proposal. The
-/// deterministic result is still produced, except when the direct-execution
-/// prerequisite is explicitly violated.
+/// deterministic result is still produced.
 /// </summary>
 codeunit 87506 "LAA_AIMatchMgt"
 {
@@ -32,7 +32,7 @@ codeunit 87506 "LAA_AIMatchMgt"
     #region Registration
 
     /// <summary>
-    /// Registers the capability, prompt, tool and workflow idempotently.
+    /// Registers the capability, prompt and tool idempotently.
     /// The framework's installation event does not run when a dependent app is
     /// installed, so our install, upgrade and setup action call this explicitly.
     /// </summary>
@@ -48,48 +48,12 @@ codeunit 87506 "LAA_AIMatchMgt"
     #region Availability
 
     /// <summary>
-    /// Workflow that binds the single capability of the assistant. It is selected
-    /// explicitly on every execution, never through chat routing.
-    /// </summary>
-    internal procedure fWorkflowId(): Code[50]
-    begin
-        exit('LAA_AI_MATCH');
-    end;
-
-    /// <summary>
-    /// Provisional: the case exists only in this session. Reject HTTP tool
-    /// dispatch without changing shared setup, outside the per-case fallback.
-    /// Missing framework setup retains the existing deterministic-only behavior.
-    /// </summary>
-    internal procedure fTestDirectToolExecution()
-    var
-        rlAIModelsSetup: Record "AI Models Setup";
-        rlSetup: Record "LAA_LedgerApplSetup";
-        vlErrorInfo: ErrorInfo;
-        TextDirectExecutionTitleErr: Label 'AI matching requires direct tool execution', Comment = 'ESP="La conciliacion con IA requiere ejecucion directa de herramientas"';
-        TextDirectExecutionErr: Label 'Enable Direct Tool Execution in AI Models Setup, or disable Enable AI Matching in Ledger Application Setup before generating a proposal. This provisional requirement keeps the AI case in the same session. LAA does not change the shared setting.', Comment = 'ESP="Active Ejecucion directa herramientas en Config. modelos IA, o desactive Activar conciliacion con IA en la configuracion de liquidacion antes de generar una propuesta. Este requisito provisional mantiene el caso de IA en la misma sesion. LAA no modifica la configuracion compartida."';
-    begin
-        rlSetup.fGetSetup();
-        if not rlSetup."Enable AI Matching" then
-            exit;
-        if not rlAIModelsSetup.Get() then
-            exit;
-        if rlAIModelsSetup."Direct Tool Execution" then
-            exit;
-
-        vlErrorInfo.Title := TextDirectExecutionTitleErr;
-        vlErrorInfo.Message := TextDirectExecutionErr;
-        Error(vlErrorInfo);
-    end;
-
-    /// <summary>
     /// Missing configuration leaves the deterministic pipeline unchanged.
     /// </summary>
     internal procedure fIsAIMatchingEnabled(): Boolean
     var
         rlAICapability: Record "AI Capability";
         rlAIModelsSetup: Record "AI Models Setup";
-        rlAIWorkflow: Record "AI Workflow";
         rlSetup: Record "LAA_LedgerApplSetup";
     begin
         rlSetup.fGetSetup();
@@ -101,12 +65,7 @@ codeunit 87506 "LAA_AIMatchMgt"
         if not rlAIModelsSetup.Enabled then
             exit(false);
 
-        if not rlAICapability.Get(Enum::"AI Capability"::"LAA_AnalyzeLedgerApplMatch") then
-            exit(false);
-        if not rlAIWorkflow.Get(fWorkflowId()) then
-            exit(false);
-
-        exit(rlAIWorkflow.Enabled);
+        exit(rlAICapability.Get(Enum::"AI Capability"::"LAA_AnalyzeLedgerApplMatch"));
     end;
 
     /// <summary>
@@ -162,8 +121,6 @@ codeunit 87506 "LAA_AIMatchMgt"
         Clear(pvAppliedEntryNos);
         Clear(pvAppliedAmounts);
 
-        fTestDirectToolExecution();
-
         clContext.fSetCase(prProposalHeader."No.", pCandidateType, pApplyingEntryNo, pTEMPCaseEntry);
         if not clContext.fIsActive() then begin
             clContext.fClear();
@@ -196,12 +153,12 @@ codeunit 87506 "LAA_AIMatchMgt"
     local procedure fExecuteCase(var prProposalHeader: Record "LAA_LedgerApplProposalHeader")
     var
         rlAIExecution: Record "AI Execution";
-        clProcessExecution: Codeunit "AI Process Execution";
+        clCapabilityRun: Codeunit "AI Capability Run";
     begin
-        rlAIExecution := clProcessExecution.CreateWorkflowExecution(fWorkflowId(), prProposalHeader.RecordId());
-        rlAIExecution.SetUserInput(fBuildCaseJson());
+        rlAIExecution := clCapabilityRun.CreateRun(Enum::"AI Capability"::"LAA_AnalyzeLedgerApplMatch", prProposalHeader.RecordId(), fBuildCaseJson());
 
-        if not clProcessExecution.RunExecutionInForeground(rlAIExecution) then
+        // Foreground: the tool runs in this session and reads the in-memory case.
+        if not clCapabilityRun.Run(rlAIExecution, true) then
             ClearLastError();
     end;
 

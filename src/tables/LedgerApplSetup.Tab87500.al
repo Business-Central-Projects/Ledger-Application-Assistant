@@ -52,7 +52,7 @@ table 87500 "LAA_LedgerApplSetup"
         field(30; "Enable AI Matching"; Boolean)
         {
             Caption = 'Enable AI Matching', Comment = 'ESP="Activar conciliacion con IA"';
-            ToolTip = 'Specifies whether unresolved cases are sent to the AI matching workflow before residual FIFO. Only preselected candidates are considered and every match is validated. Provisionally requires Direct Tool Execution in AI Models Setup; if it is off, proposal generation stops with an error.', Comment = 'ESP="Especifica si los casos sin resolver se envian al flujo de conciliacion con IA antes del FIFO residual. Solo se consideran candidatos preseleccionados y se valida cada conciliacion. Requiere provisionalmente Ejecucion directa herramientas en Config. modelos IA; si esta desactivada, la generacion se detiene con un error."';
+            ToolTip = 'Specifies whether unresolved cases are sent to the AI matching capability before residual FIFO. Only preselected candidates are considered and every match is validated.', Comment = 'ESP="Especifica si los casos sin resolver se envian a la capacidad de conciliacion con IA antes del FIFO residual. Solo se consideran candidatos preseleccionados y se valida cada conciliacion."';
             DataClassification = CustomerContent;
             InitValue = false;
         }

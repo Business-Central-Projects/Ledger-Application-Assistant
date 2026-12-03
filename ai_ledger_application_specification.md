@@ -1,5 +1,7 @@
 # AI-Assisted Ledger Application – Implementation Specification
 
+> **Update for AI-Framework 29.** The framework no longer has workflows. The capability is an extension capability (ordinal 87500): `LAA_AIMatchCapability` also implements `AI Extension Capability`, whose `AdmitsTool` admits only `LAA_ApplyAIMatch`. Each case runs through `AI Capability Run.CreateRun(capability, proposalRecordId, caseJson)` and `AI Capability Run.Run(execution, true)`. The framework dispatches tools in the run's own session, so the `Direct Tool Execution` prerequisite is removed. `Default Max Iterations` in AI Models Setup replaces the workflow's limit of three iterations. Template installation always replaces the active prompt with the packaged one. Sections below that describe the workflow rows, `CreateWorkflowExecution`, `ShouldOverwriteActiveVersion` or Direct Tool Execution are superseded by this note.
+
 ## 1. Objective
 
 Extend the existing deterministic Ledger Application Proposal solution with a small AI-assisted matching layer.
@@ -885,13 +887,13 @@ These required knowledge of the existing codebase. They are now decided.
 
 | Question | Decision |
 |---|---|
-| App dependency id/version | `a97d6237-e1cd-4234-99c4-a578251c3b40`, Deloitte AI Integration 28.1.0.0 |
+| App dependency id/version | `a97d6237-e1cd-4234-99c4-a578251c3b40`, Deloitte AI-Framework 29.0.0.9 |
 | Capability registration API | `AI Prompt Helper.InsertCapability` / `InsertSection` / `InsertExample` / `InsertCapabilityTool`, from `OnInstallCapabilities` |
-| Execution ownership | One non-router-selectable workflow owns the matching entry point; no agent exists |
+| Execution ownership | The matching engine starts the extension capability directly; the router never selects it; no agent or workflow exists |
 | Object names and IDs | See section 26 |
 | Install vs upgrade | One idempotent registration per object, re-run by the framework's `RefreshConfiguration` on upgrade |
-| How a capability is executed | `AI Process Execution.CreateWorkflowExecution(workflowId, sourceRecordId)` → `SetUserInput(json)` → `RunExecutionInForeground` |
-| How transient context reaches the tool | `SingleInstance` codeunit + `Direct Tool Execution` + `Scope = Agent`. See section 18 |
+| How a capability is executed | `AI Capability Run.CreateRun(capability, sourceRecordId, json)` → `AI Capability Run.Run(execution, true)` |
+| How transient context reaches the tool | `SingleInstance` codeunit + foreground run (tools dispatch in the same session) + `Scope = Agent` |
 | Temporary data structure for candidates | `Record "LAA_LedgerApplProposalLine" temporary`, keyed like the matching buffer |
 | Where the input JSON comes from | The matching buffer, copied into the case, serialised by `fBuildCaseJson` |
 | Proposal Management procedure used | `fCreateGroup` + `fAddAppliedEntry`, the same pair the deterministic levels use |

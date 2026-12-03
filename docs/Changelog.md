@@ -5,6 +5,14 @@
 
 ---
 
+## Unreleased
+- Works with AI-Framework 29. Each ambiguous case is now a direct run of the matching capability through the framework's **AI Capability Run**, instead of an AI Integration workflow. The matching workflow is no longer created.
+- **Direct Tool Execution** in AI Models Setup is no longer required. The framework always runs the tool in the same session as the proposal generation.
+- The framework's iteration limit in **AI Models Setup** (**Default Max Iterations**) replaces the workflow's limit of three iterations.
+- **Register AI Assistant** registers the capability and its tool. The packaged instructions replace any edits to the capability prompt.
+
+---
+
 ## Version 28.0.3.0 — 12/11/2026
 - AI-assisted matching now uses AI Integration 28.1.0.0 workflows and capabilities without agent setup.
 - **Breaking:** When AI matching is enabled, Direct Tool Execution must be enabled in AI Models Setup. Otherwise proposal generation stops with a configuration error. This is a provisional requirement; the assistant never changes the shared setting.

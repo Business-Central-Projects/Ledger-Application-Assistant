@@ -190,21 +190,21 @@ Turn **Enable AI Matching** off for these scenarios. They check classification w
 
 ## 15. Agent-free AI matching
 
-These are acceptance scenarios, not a record of executed tests. Run for both customers and vendors. Unless stated otherwise, enable AI matching and direct tool execution, configure a working model, and enable residual FIFO.
+These are acceptance scenarios, not a record of executed tests. Run for both customers and vendors. Unless stated otherwise, enable AI matching, configure a working model, and enable residual FIFO.
 
 | # | Setup | Action | Expected result |
 |---|-------|--------|-----------------|
-| 15.1 | AI matching off, direct tool execution off | Generate a proposal | Same deterministic groups, amounts and confidence as before; no direct-execution error |
-| 15.2 | AI matching on, direct tool execution off, no previous proposal | Generate a proposal | Configuration error explains how to enable direct execution or disable AI matching; no proposal or AI run is created; shared setup stays off |
-| 15.3 | Same as 15.2, with an active proposal | Confirm replacement | Same configuration error; existing proposal, groups and obsolete flag remain unchanged; no replacement is stored |
-| 15.4 | Direct execution off | Install, upgrade, or use Register AI Assistant twice | Registration succeeds without changing shared setup; one enabled matching workflow with one step and capability, no approval or chat routing, and a three-iteration limit |
+| 15.1 | AI matching off | Generate a proposal | Same deterministic groups, amounts and confidence as before; no AI run is created |
+| 15.2 | AI matching on, Direct Tool Execution in AI Models Setup off | Generate a proposal | AI cases still run; the setting has no effect |
+| 15.3 | Ambiguous case | Generate a proposal, then open the AI execution | One standalone run per case, without a conversation, with one work item of the matching capability; the tool context names the proposal |
+| 15.4 | — | Install, upgrade, or use Register AI Assistant twice | Registration succeeds; one capability with one tool binding and no duplicates; no workflow is created; a chat request about ledger applications never reaches the capability |
 | 15.5 | Several equal-amount invoices; only one has distinctive textual evidence linking it to the payment, without a unique explicit-reference match | Generate a proposal | AI Assisted group selects only the identified candidate; candidate type and configured confidence are preserved |
 | 15.6 | Same-amount invoices with no distinguishing evidence | Generate a proposal | No AI group; ordinary FIFO fallback; plain-text no-match is valid |
 | 15.7 | Model returns an entry outside the offered candidates, a duplicate, a negative amount or an excessive amount | Generate a proposal | Invalid selection is rejected; no invalid or partial AI group survives; unresolved amounts remain available for FIFO |
 | 15.8 | Endpoint unavailable, key missing, or tool execution fails | Generate a proposal | That case does not abort proposal generation; deterministic groups remain and FIFO handles unresolved amounts |
 | 15.9 | Several ambiguous cases across two currencies | Generate a proposal | Deterministic matching runs first, then AI, then FIFO; no cross-currency groups or reservations from a previous case |
 | 15.10 | AI resolves only part of an available balance | Inspect all groups | FIFO sees the AI reservation; total proposed never exceeds available balance |
-| 15.11 | Missing framework setup or disabled matching workflow | Generate a proposal | Existing deterministic-only fallback; no agent configuration is required |
+| 15.11 | Missing framework setup, framework disabled or capability not registered | Generate a proposal | Existing deterministic-only fallback; no agent or workflow configuration is required |
 | 15.12 | Proposal with AI Assisted and deterministic groups | Post / Post All | User-triggered standard posting remains unchanged; a failed group does not undo successful groups |
 
 ---

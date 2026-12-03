@@ -94,7 +94,7 @@ and clicks "Create Application Proposal"
 | Applying across two currencies | — | Not allowed; each group is single-currency |
 | Applying across two customers/vendors | — | Not allowed |
 | Automatic posting without a user | — | Every registration is triggered by a person |
-| AI-assisted matching | ✅ | Opt-in; requires AI Integration and direct tool execution |
+| AI-assisted matching | ✅ | Opt-in; requires AI-Framework |
 
 ---
 
@@ -120,7 +120,7 @@ Ledger Application Setup
 │   └── FIFO Default Confidence       → confidence shown on those groups
 │
 ├── AI Matching
-│   ├── Enable AI Matching            → let the AI workflow try the ambiguous
+│   ├── Enable AI Matching            → let the AI capability try the ambiguous
 │   │                                   cases before FIFO. Off by default
 │   ├── AI Multiple Exact Confidence  → confidence for a case where several
 │   │                                   candidates matched the amount
@@ -134,10 +134,8 @@ Ledger Application Setup
 
 ### AI matching requirements
 
-- Install **AI Integration 28.1.0.0 or later**, enable it and configure an LLM endpoint in **AI Models Setup**.
-- Before enabling **Enable AI Matching**, enable **Direct Tool Execution** in **AI Models Setup**. This is a provisional requirement: if direct execution is off, proposal generation stops with a configuration error rather than silently skipping AI.
-- The assistant never changes that shared setting. If you cannot enable it, leave **Enable AI Matching** off to use deterministic matching.
-- **Register AI Assistant** registers the matching capability and workflow on demand; this also happens on install and upgrade. Review them on **AI Capabilities** and **AI Workflows**, not on an agent page.
+- Install **AI-Framework 29.0.0.9 or later**, enable it and configure an LLM endpoint in **AI Models Setup**. **Default Max Iterations** there limits each case; 0 (unlimited) or at least 3 lets the model correct a rejected selection.
+- **Register AI Assistant** registers the matching capability and its tool on demand; this also happens on install and upgrade. Review it on **AI Capabilities**. The framework never routes chat requests to it: only proposal generation starts it.
 - If an AI case is unresolved or the model fails, its movements remain available for FIFO. Applications are still reviewed and posted by a person.
 
 ### Key concepts

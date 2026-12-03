@@ -6,11 +6,9 @@
 /// engine builds it and the moment LAA_AIMatchTool is called back by the model,
 /// and it is cleared immediately afterwards.
 ///
-/// The foreground workflow needs Direct Tool Execution in AI Models Setup so
-/// the tool shares this session's memory. Agent scope prevents cross-company
-/// routing; it does not itself guarantee inline execution. LAA checks the shared
-/// setting before generating a proposal and before each case, without changing
-/// it. This is a provisional prerequisite, not a framework-wide requirement.
+/// The case is run in the foreground through "AI Capability Run", and the
+/// framework dispatches the tool in the run's own session, so the tool shares
+/// this session's memory. Agent scope keeps the tool in the current company.
 ///
 /// The case is also the allowed candidate set: the tool accepts a ledger entry
 /// only if the same entry was part of the input handed to the model.
